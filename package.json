@@ -1,0 +1,13 @@
+{
+  "name": "ll-gift-gab-co-mckenzie",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Static site + contact-form relay — LL Gift & Gab Co., McKenzie TN (demo host)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
