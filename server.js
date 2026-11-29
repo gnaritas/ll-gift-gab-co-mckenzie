@@ -227,7 +227,8 @@ const server = http.createServer(async (req, res) => {
     const t = clean_log(u.searchParams.get('t') || u.searchParams.get('token')).slice(0, 48);
     const ip = (req.headers['x-forwarded-for'] || '').split(',')[0].trim() || '(blank)';
     const r = clean_log(req.headers.referer).slice(0, 140) || '(none)';
-    console.log(`OPEN ${Date.now()} token=${t} ip=${ip} site=${SITE_HOST} ref=${r}`);
+    // canonical OPEN JSON line = funnel_aggregate format (t_cad1f16e 2026-11-28)
+    console.log("OPEN " + SITE_HOST + " " + JSON.stringify({ t: t, ip: ip, ip: ip, ref: r, ua: (req.headers["user-agent"] || "").slice(0, 60), ts: new Date().toISOString() }));
     securityHeaders(res);
     res.writeHead(200, {
       'Content-Type': 'image/gif',
@@ -256,6 +257,11 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
+  // canonical CLICK line: funnel_aggregate parses CLICK <label> {json}; c = utm_content (t_cad1f16e 2026-11-28)
+  if ((req.url || "").indexOf("utm_") !== -1 && (req.method === "GET" || req.method === "HEAD")) {
+    const cq = u.searchParams;
+    console.log("CLICK " + SITE_HOST + " " + JSON.stringify({ c: (cq.get("utm_content") || "").slice(0, 120), path: p.slice(0, 100), ua: (req.headers["user-agent"] || "").slice(0, 60), ts: new Date().toISOString() }));
+  }
   if (p === '/contact' && req.method === 'POST') {
     let fields = {};
     try {
